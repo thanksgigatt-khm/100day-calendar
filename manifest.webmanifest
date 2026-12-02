@@ -1,0 +1,13 @@
+{
+  "name": "100day Calendar",
+  "short_name": "100일 달력",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3fbff",
+  "theme_color": "#b9e7ff",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

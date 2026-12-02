@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#b9e7ff" />
+  <title>100day Calendar</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span class="leaf l1">🍃</span><span class="leaf l2">🍃</span><span class="leaf l3">🍃</span>
+  </div>
+
+  <!-- 처음 설정 화면 -->
+  <main id="setup" class="setup" hidden>
+    <div class="setup-card">
+      <p class="eyebrow">100day Calendar</p>
+      <h1 class="setup-title">나만의 100일 프로젝트</h1>
+      <p class="muted">시작 날짜를 고르면 그날이 DAY 1이 돼요.</p>
+      <form id="setupForm">
+        <label>프로젝트 이름
+          <input id="setupName" type="text" maxlength="30" placeholder="예: 건강한 100일" required />
+        </label>
+        <label>시작 날짜
+          <input id="setupStart" type="date" required />
+        </label>
+        <p id="setupEnd" class="end-preview"></p>
+        <button class="btn primary big" type="submit">시작하기</button>
+      </form>
+      <button id="setupImport" class="btn link" type="button">예전 백업 파일 불러오기</button>
+    </div>
+  </main>
+
+  <!-- 달력 화면 -->
+  <main id="app" class="app" hidden>
+    <header class="top">
+      <div class="top-text">
+        <h1 id="projectName"></h1>
+        <p id="projectRange" class="muted"></p>
+      </div>
+      <button id="openSettings" class="icon-btn" type="button" aria-label="설정">⚙️</button>
+    </header>
+
+    <section class="progress-card">
+      <div class="progress-row">
+        <div><strong id="doneCount">0</strong><span> / 100일 완료</span></div>
+        <div id="todayLabel" class="today-label"></div>
+      </div>
+      <div class="bar"><div id="bar" class="bar-fill"></div></div>
+      <p id="weightSummary" class="muted small"></p>
+    </section>
+
+    <section id="grid" class="grid" aria-label="100일 달력"></section>
+
+    <p class="legend small muted">
+      <span class="chip progress"></span>진행 중
+      <span class="chip done"></span>완료
+      <span class="sat-text">토</span> · <span class="sun-text">일·공휴일</span>
+    </p>
+  </main>
+
+  <!-- 날짜 기록 창 -->
+  <dialog id="dayModal" class="modal">
+    <form method="dialog" class="modal-box" id="dayForm">
+      <header class="modal-head">
+        <div>
+          <h2 id="modalDay"></h2>
+          <p id="modalDate" class="muted"></p>
+        </div>
+        <button class="close-btn" value="cancel" type="submit" aria-label="닫기">✕</button>
+      </header>
+      <div class="modal-body">
+        <fieldset class="status">
+          <legend>오늘 상태</legend>
+          <label><input type="radio" name="status" value="none" /> 기록 전</label>
+          <label><input type="radio" name="status" value="progress" /> 진행 중</label>
+          <label><input type="radio" name="status" value="done" /> 완료 ✓</label>
+        </fieldset>
+
+        <label class="field">
+          <span>📌 일정 · 행사</span>
+          <input id="eventInput" type="text" maxlength="30" placeholder="예: 가족 여행, 생일, 교회 행사" />
+        </label>
+
+        <label class="field">
+          <span id="weightLabel">오늘 몸무게 (kg)</span>
+          <input id="weightInput" type="number" inputmode="decimal" step="0.01" min="0" max="500" placeholder="예: 70.80" />
+        </label>
+        <div id="weightCard" class="weight-card" hidden></div>
+
+        <label class="field">
+          <span>메모</span>
+          <textarea id="memoInput" rows="7" placeholder="오늘 한 일, 느낀 점을 적어 보세요."></textarea>
+        </label>
+      </div>
+      <footer class="modal-foot">
+        <button class="btn" value="cancel" type="submit">취소</button>
+        <button class="btn primary" value="save" type="submit">저장</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- 설정 창 -->
+  <dialog id="settingsModal" class="modal">
+    <form method="dialog" class="modal-box">
+      <header class="modal-head">
+        <h2>설정</h2>
+        <button class="close-btn" value="cancel" type="submit" aria-label="닫기">✕</button>
+      </header>
+      <div class="modal-body">
+        <label class="field">
+          <span>프로젝트 이름</span>
+          <div class="row">
+            <input id="renameInput" type="text" maxlength="30" />
+            <button id="renameBtn" class="btn" type="button">바꾸기</button>
+          </div>
+        </label>
+        <p id="settingsInfo" class="muted small"></p>
+
+        <h3>기록 백업</h3>
+        <div class="stack">
+          <button id="exportBtn" class="btn" type="button">💾 기록 내보내기 (파일 저장)</button>
+          <button id="importBtn" class="btn" type="button">📂 기록 불러오기</button>
+          <button id="printBtn" class="btn" type="button">🖨️ 기록책 인쇄 · PDF 저장</button>
+          <label class="check"><input id="printOnlyRecorded" type="checkbox" checked /> 기록이 있는 날짜만 넣기</label>
+        </div>
+
+        <h3>새로 시작</h3>
+        <div class="stack">
+          <button id="newProjectBtn" class="btn danger" type="button">새 100일 프로젝트 시작</button>
+          <button id="resetBtn" class="btn danger" type="button">모든 기록 지우기</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <input id="fileInput" type="file" accept="application/json,.json" hidden />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section id="printArea" class="print-area"></section>
+
+  <script src="app.js"></script>
+</body>
+</html>
